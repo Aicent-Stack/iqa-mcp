@@ -207,6 +207,21 @@ Three -02 sections map directly onto these tools:
 Nothing about the tools, their inputs, or their self-test output
 changes; this is a specification-pointer update only.
 
+## Status update — revision -03 (2026-11-21)
+
+The specification reference above is now:
+
+> **`draft-li-rttp-iqa-addressing` — revision -03** (44 pp.,
+> 2026-11-21), Independent Submission, in review:
+> https://datatracker.ietf.org/doc/draft-li-rttp-iqa-addressing//
+
+Revision -03 preserves the section numbering of -02, so the three
+mappings above (§6 lease, §7 wire formats, §8 refusal vocabulary) carry
+over unchanged; -03 adds clarifications to the response semantics and
+anchors the organ names as roles of the addressing model, neither of
+which changes any tool input or output. The tools still ship the
+published AE128-VECTOR-1 and the same seven-step self-test.
+
 ## License
 
 Apache-2.0 — © RTTP & IQA Organization
