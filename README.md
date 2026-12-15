@@ -1,6 +1,6 @@
 # iqa-mcp
 
-> **The same primitives verify every receipt on the** [Aicent compute floor](https://aicent.com/compute/) — see the [thirty-second walkthrough](https://compute.aicent.com/verify/).
+> **The same primitives verify every receipt on the** [Aicent compute floor](https://compute.aicent.com/) — see the [thirty-second walkthrough](https://compute.aicent.com/verify/).
 [![PyPI](https://img.shields.io/pypi/v/iqa-mcp)](https://pypi.org/project/iqa-mcp/)
 [![License](https://img.shields.io/pypi/l/iqa-mcp)](https://github.com/Aicent-Stack/iqa-mcp/blob/main/LICENSE)
 [![self-test](https://github.com/Aicent-Stack/iqa-mcp/actions/workflows/self-test.yml/badge.svg)](https://github.com/Aicent-Stack/iqa-mcp/actions/workflows/self-test.yml)
