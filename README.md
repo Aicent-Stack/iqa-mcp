@@ -1,6 +1,5 @@
 # iqa-mcp
 
-> **The same primitives verify every receipt on the** [Aicent compute floor](https://compute.aicent.com/) — see the [thirty-second walkthrough](https://compute.aicent.com/verify/).
 [![PyPI](https://img.shields.io/pypi/v/iqa-mcp)](https://pypi.org/project/iqa-mcp/)
 [![License](https://img.shields.io/pypi/l/iqa-mcp)](https://github.com/Aicent-Stack/iqa-mcp/blob/main/LICENSE)
 [![self-test](https://github.com/Aicent-Stack/iqa-mcp/actions/workflows/self-test.yml/badge.svg)](https://github.com/Aicent-Stack/iqa-mcp/actions/workflows/self-test.yml)
@@ -15,7 +14,7 @@ A thin, stateless wrapper around the published `iqa-org 1.3.2` reference
 implementation. No network. No accounts. No key storage. No state.
 
 **PyPI** · [iqa-mcp](https://pypi.org/project/iqa-mcp/) · Apache-2.0
-**Spec** · [draft-li-rttp-iqa-addressing](https://datatracker.ietf.org/doc/draft-li-rttp-iqa-addressing/) — Independent Submission, in review
+**Spec** · [draft-li-rttp-iqa-addressing](https://datatracker.ietf.org/doc/draft-li-rttp-iqa-addressing/) — revision -04, Independent Submission, in review
 **Landing page** · [iqa.org/MCP/](https://iqa.org/MCP/)
 
 ---
@@ -222,6 +221,24 @@ over unchanged; -03 adds clarifications to the response semantics and
 anchors the organ names as roles of the addressing model, neither of
 which changes any tool input or output. The tools still ship the
 published AE128-VECTOR-1 and the same seven-step self-test.
+
+## Status update — revision -04 (2026-12-20)
+
+The specification reference above is now:
+
+> **`draft-li-rttp-iqa-addressing` — revision -04** (54 pp.,
+> 2026-12-20), Independent Submission, in review:
+> https://datatracker.ietf.org/doc/draft-li-rttp-iqa-addressing/
+> TXT sha256 `c2df169d67bf7a0688c5fbd1a2fac852511639f33d2e52b3863536792d678992`.
+
+Revision -04 preserves the section numbering of -02/-03, so the three
+mappings in the -02 status update (sec. 6 lease, sec. 7 wire formats,
+sec. 8 refusal vocabulary) carry over unchanged; the closed refusal set
+and its priority order are unchanged. -04 adds sec. 6.5 sealed records,
+sec. 8.2.1/8.2.2 scoped seal keys and Organ Authorization credentials,
+and sec. 11.3 a requested refusal-reason registry. No tool input or
+output changes. Revision -03 (44 pp., 2026-11-21) remains a submitted
+historical snapshot.
 
 ## License
 
