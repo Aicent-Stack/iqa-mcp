@@ -19,6 +19,14 @@ implementation. No network. No accounts. No key storage. No state.
 
 ---
 
+## Current narrative — DOMAIN 5 · MCP TOOLS (LIVE)
+
+The active line of this organization is the **RTTP & IQA two-pillar protocol**: **RTTP (`rttp://`)** derives an address and states an intent (IANA Provisional **CRI 27**); **IQA (`iqa://`)** carries offline-verifiable standing (IANA Provisional **CRI 28**). `rttp` resolves where & when; `iqa` states whether — and where the two agree, action begins. The combined specification is [`draft-li-rttp-iqa-addressing-04`](https://datatracker.ietf.org/doc/html/draft-li-rttp-iqa-addressing-04) (54 pp., 2026-12-20, TXT sha256 `c2df169d67bf7a0688c5fbd1a2fac852511639f33d2e52b3863536792d678992`), an Independent Submission under ISE review, not an IETF standard. Revision -03 (44 pp., 2026-11-21) remains a submitted historical snapshot; IANA status is submitted · Provisional · under review.
+
+Version 1.0.3 of `iqa-mcp` is the LIVE horizontal tool layer: four stateless primitives (`derive_route_shard`, `parse_envelope`, `verify_envelope`, `published_vector`) that let any MCP agent derive an intent address and verify an AE-128 envelope offline, fail-closed. The other vertical scenarios extend the same base with a root-authorized `xxx/*` scoped Ed25519 key delegated by an Organ Authorization credential (root fingerprint `f8374788dde0036a`, root epoch `2026-12`); the five public credentials are at [azuli.com/materials/index.json](https://azuli.com/materials/index.json). The [AZULI open root verification station](https://azuli.com/verify) recomputes the four steps of any scoped receipt from public bytes without signing, grading, or callbacks. This is a demonstration sample, not an operated business, and asserts no standardization, adoption, or joint ownership.
+
+---
+
 ## Why
 
 Agent platforms are converging on MCP as the tool-calling layer, at
