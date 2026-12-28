@@ -10,7 +10,7 @@ envelope verification — exposed as Model Context Protocol tools, so any
 MCP agent (Claude Desktop, Cline, your own client, an Uber-style MCP
 Gateway) can verify trust offline, fail-closed.
 
-A thin, stateless wrapper around the published `iqa-org 1.3.2` reference
+A thin, stateless wrapper around the published `iqa-org 1.4.0` reference
 implementation. No network. No accounts. No key storage. No state.
 
 **PyPI** · [iqa-mcp](https://pypi.org/project/iqa-mcp/) · Apache-2.0
@@ -153,8 +153,10 @@ marketing:
   stateless, rate-limited, no session, no keys stored; landing page:
   <https://mcp.iqa.org/>). The tools are stateless, so hosting adds
   no custody.
-- **Underlying schemes**: `iqa-org 1.3.2` (PyPI / npm / crates.io — four
-  registries, byte-exact vectors, offline self-test).
+- **Underlying schemes**: `rttp` and `iqa-org` 1.4.0 (PyPI / npm / crates.io —
+  three registries, six byte-verified artifacts, byte-exact vectors, offline self-test;
+  source at [`URI/V1.4.0`](https://github.com/Aicent-Stack/iqa-org/tree/main/URI/V1.4.0),
+  signed bytes at [iqa.org/downloads/#packages](https://iqa.org/downloads/#packages)).
 - **Specification**: `draft-li-rttp-iqa-addressing` — Independent
   Submission, in review.
 
@@ -180,8 +182,10 @@ Everything this tool wraps is public and checkable — no asking us:
 - **Whitepaper**: <https://iqa.org/whitepaper/> (also at rttp.com/whitepaper)
 - **Internet-Draft**: draft-li-rttp-iqa-addressing — Independent
   Submission, in review
-- **The library this server wraps**: iqa-org 1.3.2 on PyPI — four
-  registries, byte-exact vectors, offline self-test
+- **The library this server wraps**: iqa-org 1.4.0 on PyPI (and npm / crates.io;
+  1.4.0 aligns the scheme-text reading to draft-04 with no wire or vector byte change),
+  byte-exact vectors, offline self-test — archive at
+  [iqa.org/downloads/#packages](https://iqa.org/downloads/#packages)
 
 ---
 
@@ -247,6 +251,16 @@ sec. 8.2.1/8.2.2 scoped seal keys and Organ Authorization credentials,
 and sec. 11.3 a requested refusal-reason registry. No tool input or
 output changes. Revision -03 (44 pp., 2026-11-21) remains a submitted
 historical snapshot.
+
+## 1.4.0 release alignment (2026-12-28)
+
+The underlying `rttp` and `iqa-org` reference lines are published at 1.4.0 across
+PyPI, npm and crates.io (six byte-verified artifacts), aligned with draft-04 with
+no wire or vector byte change; the `iqa-mcp` tools, their inputs, outputs and
+seven-step self-test are unchanged, and this package remains at 1.0.3.
+See [iqa.org/downloads/#packages](https://iqa.org/downloads/#packages) for the
+signed bytes and [`URI/V1.4.0`](https://github.com/Aicent-Stack/iqa-org/tree/main/URI/V1.4.0)
+for the archived source tree.
 
 ## License
 
