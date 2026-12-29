@@ -5,7 +5,7 @@ Seven assertions:
   1. list_tools            -> the four tools, with descriptions
   2. derive_route_shard    -> matches the live-demo shard 5c378581...
   3. published_vector      -> returns the documented parameters
-  4. parse_envelope        -> structural decode [PASS], standing Radiant
+  4. parse_envelope        -> structural decode [PASS], standing radiant
   5. verify_envelope       -> [PASS] byte for byte, offline
   6. verify_envelope       -> tampered byte -> REJECT (fail-closed)
   7. parse_envelope        -> malformed hex -> REJECT, never a partial
@@ -30,17 +30,25 @@ def _resolve_params() -> StdioServerParameters:
     override = os.environ.get("IQA_MCP_CMD")
     if override:
         return StdioServerParameters(command=override)
-    if os.path.exists("server.py"):
-        return StdioServerParameters(command=sys.executable,
-                                     args=["server.py"])
+    console_candidates = []
     here = os.path.dirname(sys.executable)
     for cand in (os.path.join(here, "iqa-mcp.exe"),
                  os.path.join(here, "iqa-mcp")):
         if os.path.isfile(cand):
-            return StdioServerParameters(command=cand)
+            console_candidates.append(cand)
     exe = shutil.which("iqa-mcp")
-    if exe:
-        return StdioServerParameters(command=exe)
+    if exe and exe not in console_candidates:
+        console_candidates.append(exe)
+    if __package__ and console_candidates:
+        here_dir = os.path.dirname(os.path.abspath(__file__))
+        cwd_server = os.path.abspath("server.py")
+        if here_dir != os.path.dirname(cwd_server) or not os.path.isfile(cwd_server):
+            return StdioServerParameters(command=console_candidates[0])
+    if os.path.exists("server.py"):
+        return StdioServerParameters(command=sys.executable,
+                                     args=["server.py"])
+    if console_candidates:
+        return StdioServerParameters(command=console_candidates[0])
     raise SystemExit(
         "cannot locate the iqa-mcp server: no ./server.py here and no "
         "iqa-mcp console script on PATH — run from the source checkout "
@@ -98,7 +106,7 @@ async def main() -> int:
             verdict = json.loads(r.content[0].text)
             assert verdict["ok"] and verdict["frame"]["standing_name"] == "radiant"
             assert verdict["frame"]["nonce"] == 1
-            print("[PASS] 5 · verify_envelope -> [PASS] Radiant · nonce 1")
+            print("[PASS] 5 · verify_envelope -> [PASS] radiant · nonce 1")
             ok_count += 1
 
             # 6. tamper -- flip one bit of the standing byte -> REJECT

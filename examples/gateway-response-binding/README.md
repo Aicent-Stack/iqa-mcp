@@ -6,7 +6,7 @@ end-to-end offline example showing how an authenticated envelope binds the
 **actual tool response** to the **intended server**.
 
 ```
-pip install "iqa-org[ed25519]"
+pip install "iqa-org[ed25519]>=1.4.0"
 python demo.py
 ```
 
@@ -61,7 +61,7 @@ Full matrix the demo asserts (`ALL CHECKS BEHAVED AS DESIGNED`):
 ## What the gateway embeds
 
 `verify_tool_response(response_bytes, envelope, policy, now)` in `demo.py`
-is the whole check — about twenty lines over the published `iqa-org` API
+is the whole check — about 45 lines over the published `iqa-org` API
 (`derive_route_hex`, `verify_envelope`, one SHA-256). It is a pure function:
 no I/O, no global state, fail-closed on every step. The natural wiring in a
 gateway is a response interceptor / middleware hook that runs it after the
@@ -90,7 +90,7 @@ envelope spec — archived seals use `check_freshness=False` instead).
 
 ## Provenance
 
-- Envelope API: `iqa-org` 1.3.2 — [PyPI](https://pypi.org/project/iqa-org/) ·
+- Envelope API: `iqa-org` 1.4.0 — [PyPI](https://pypi.org/project/iqa-org/) ·
   [npm](https://www.npmjs.com/package/@aicent/iqa) ·
   [crates.io](https://crates.io/crates/iqa-org)
 - Specification: [draft-li-rttp-iqa-addressing](https://datatracker.ietf.org/doc/draft-li-rttp-iqa-addressing/)

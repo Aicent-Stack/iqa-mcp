@@ -12,7 +12,7 @@ The scenario Harlock asked for in docker/mcp-gateway#596, made concrete:
      not just by envelope self-inspection.
 
 Run:
-    pip install "iqa-org[ed25519]"
+    pip install "iqa-org[ed25519]>=1.4.0"
     python demo.py
 
 Everything below is local computation. The only "network" is conceptual:
@@ -42,7 +42,7 @@ def response_bytes_of(resp: dict) -> bytes:
 
 def verify_tool_response(response_bytes: bytes, envelope: dict, policy: dict,
                          now: int) -> tuple:
-    """The check a gateway response-interceptor embeds. ~20 lines, offline.
+    """The check a gateway response-interceptor embeds. ~45 lines, offline.
 
     Fail closed: any failed step rejects the response outright.
 
@@ -73,12 +73,12 @@ def verify_tool_response(response_bytes: bytes, envelope: dict, policy: dict,
                   "aid=%s" % envelope.get("aid", "?")[:16]))
 
     # 4. SEAL -- Ed25519 over the canonical signing input (ts, nonce inside).
-    ok4, reason4, _ = A.verify_envelope(envelope, now=now)
+    ok4, reason4, _ = A.verify_envelope(envelope, now=now, check_freshness=False)
     steps.append(("Ed25519 seal verifies (ts, nonce inside the sig)", ok4, reason4))
 
-    # 5. FRESHNESS -- live window (120s) enforced by the same call.
+    # 5. FRESHNESS -- live window (120s) checked by its own call.
     if ok4:
-        ok5, reason5, _ = A.verify_envelope(envelope, now=now)
+        ok5, reason5, _ = A.verify_envelope(envelope, now=now, check_freshness=True)
         steps.append(("freshness window (120s, live mode)", ok5, reason5))
     else:
         steps.append(("freshness window (120s, live mode)", False,
@@ -135,7 +135,7 @@ def main() -> int:
     # T1: flip ONE byte in the response (the check Harlock asked to connect)
     flipped = bytearray(resp_bytes)
     i = flipped.index(b"4"[0])                      # flip inside "412.50"
-    flipped[i] = flipped[i] ^ 0x01                  # one bit, anywhere in the frame
+    flipped[i] = flipped[i] ^ 0xFF                  # one byte, anywhere in the response
     ok, steps = verify_tool_response(bytes(flipped), envelope, policy, now)
     show("T1 response: one byte flipped", ok, steps)
 

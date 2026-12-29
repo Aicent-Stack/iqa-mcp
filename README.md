@@ -21,9 +21,9 @@ implementation. No network. No accounts. No key storage. No state.
 
 ## Current narrative — DOMAIN 5 · MCP TOOLS (LIVE)
 
-The active line of this organization is the **RTTP & IQA two-pillar protocol**: **RTTP (`rttp://`)** derives an address and states an intent (IANA Provisional **CRI 27**); **IQA (`iqa://`)** carries offline-verifiable standing (IANA Provisional **CRI 28**). `rttp` resolves where & when; `iqa` states whether — and where the two agree, action begins. The combined specification is [`draft-li-rttp-iqa-addressing-04`](https://datatracker.ietf.org/doc/html/draft-li-rttp-iqa-addressing-04) (54 pp., 2026-12-20, TXT sha256 `c2df169d67bf7a0688c5fbd1a2fac852511639f33d2e52b3863536792d678992`), an Independent Submission under ISE review, not an IETF standard. Revision -03 (44 pp., 2026-11-21) remains a submitted historical snapshot; IANA status is submitted · Provisional · under review.
+The active line of this organization is the **RTTP & IQA two-pillar protocol**: **RTTP (`rttp://`)** derives an address and states an intent (IANA Provisional **CRI 27**); **IQA (`iqa://`)** carries offline-verifiable standing (IANA Provisional **CRI 28**). `rttp` resolves where & when; `iqa` states whether — and where the two agree, action begins. The combined specification is [`draft-li-rttp-iqa-addressing-04`](https://datatracker.ietf.org/doc/html/draft-li-rttp-iqa-addressing-04) (54 pp., 2026-12-20, TXT sha256 `c2df169d67bf7a0688c5fbd1a2fac852511639f33d2e52b3863536792d678992`), an Independent Submission under ISE review, not an IETF standard. Revision -03 (44 pp., 2026-11-21) remains a submitted historical snapshot.
 
-Version 1.0.3 of `iqa-mcp` is the LIVE horizontal tool layer: four stateless primitives (`derive_route_shard`, `parse_envelope`, `verify_envelope`, `published_vector`) that let any MCP agent derive an intent address and verify an AE-128 envelope offline, fail-closed. The other vertical scenarios extend the same base with a root-authorized `xxx/*` scoped Ed25519 key delegated by an Organ Authorization credential (root fingerprint `f8374788dde0036a`, root epoch `2026-12`); the five public credentials are at [azuli.com/materials/index.json](https://azuli.com/materials/index.json). The [AZULI open root verification station](https://azuli.com/verify) recomputes the four steps of any scoped receipt from public bytes without signing, grading, or callbacks. This is a demonstration sample, not an operated business, and asserts no standardization, adoption, or joint ownership.
+Version 1.0.4 of `iqa-mcp` is the LIVE horizontal tool layer: four stateless primitives (`derive_route_shard`, `parse_envelope`, `verify_envelope`, `published_vector`) that let any MCP agent derive an intent address and verify an AE-128 envelope offline, fail-closed. The other vertical scenarios extend the same base with a root-authorized `xxx/*` scoped Ed25519 key delegated by an Organ Authorization credential; the current public scoped credentials are at [azuli.com/materials/index.json](https://azuli.com/materials/index.json) (root fingerprint `f8374788dde0036a`, root epoch `2026-12`). The [AZULI open root verification station](https://azuli.com/verify) recomputes the four steps of any scoped receipt from public bytes without signing, grading, or callbacks. This is a demonstration sample, not an operated business, and asserts no standardization, adoption, or joint ownership.
 
 ---
 
@@ -48,7 +48,7 @@ npm install -g iqa-mcp        # or run once: npx iqa-mcp
 cargo install iqa-mcp
 
 # or run from source
-pip install "iqa-org>=1.3.2" "mcp>=2"
+pip install "iqa-org>=1.4.0" "mcp>=2"
 python server.py            # stdio transport
 ```
 
@@ -75,7 +75,7 @@ instead.)
 
 | Tool | Input | Returns | Key needed |
 |---|---|---|---|
-| `derive_route_shard` | authority string | `SHA-256(authority)[0:16]` hex — the derived, action-independent intent address | no |
+| `derive_route_shard` | authority string | `SHA-256(authority)[0:16]` hex — the derived, action-independent intent address; caller supplies lowercase US-ASCII canonical authority (`intent.pillar.root`), no URI syntax check | no |
 | `parse_envelope` | AE-128 frame hex | structural decode: version, lease, shard, organ, nonce, standing — fails closed on every layout rule | no |
 | `verify_envelope` | frame hex + organ key | full verification: constant-time HMAC-SHA256 over the whole 128-byte frame (attestation zeroed) + lease check. REJECT is a result, not an error | yes (caller-supplied) |
 | `published_vector` | — | the published AE128-VECTOR-1 (authority, test key, frame hex — see [iqa-org](https://github.com/Aicent-Stack/iqa-org)) for byte-for-byte self-test | — |
@@ -83,15 +83,21 @@ instead.)
 ## Try it in thirty seconds
 
 ```text
-published_vector            -> AE128-VECTOR-1: authority + test key + frame hex
-parse_envelope(frame)       -> standing radiant · nonce 1 · lease unexpired
-verify_envelope(frame, key) -> PASS
-flip one byte of standing   -> REJECT (HMAC mismatch)
+published_vector                                       -> AE128-VECTOR-1: authority + test key + frame hex
+parse_envelope(frame)                                  -> standing radiant · nonce 1 · lease_expiry 1798761600
+verify_envelope(frame, key, check_lease=False)          -> PASS (archival mode)
+verify_envelope(flipped_frame, key, check_lease=False)  -> REJECT (HMAC mismatch)
 ```
 
-That last line is the point: tampering is not detected by anyone
+The tamper line is the point: tampering is not detected by anyone
 watching — the frame simply stops verifying, offline, for any verifier,
 forever.
+
+`published_vector()` returns AE128-VECTOR-1 with `lease_expiry = 1798761600`
+(2027-01-01T00:00:00Z). Because `verify_envelope` defaults to
+`check_lease=True`, a default call rejects the frame once that lease passes;
+reproduction uses `check_lease=False` (draft-04 sec. 6.5 archival evidence
+axis), so the seven-step self-test is unaffected by vector lease expiry.
 
 ## Self-test
 
@@ -133,8 +139,11 @@ marketing:
 - **Not real-time governance.** Gateways and policy engines decide in
   the moment; this server proves after the fact. The two compose; neither
   replaces the other.
-- **Not a delegation scheme.** v1.3.x intentionally specifies no
-  delegation semantics — see the draft's honest-boundary notes.
+- **Not a delegation authority.** Delegation semantics (scoped seal keys
+  and Organ Authorization credentials, draft-04 sec. 8.2.1/8.2.2) are
+  specified by the schemes and exercised by vertical scenario runtimes;
+  this MCP server neither issues nor verifies scoped credentials, performs
+  no revocation or epoch checks, and stores no keys.
 - **Not a key custodian.** The organ key never touches this server's
   state; verification is caller-supplied, per call. Never pass a
   production organ key through a host you do not control — whoever sees
@@ -152,7 +161,8 @@ marketing:
   <https://mcp.iqa.org/> (MCP server URL: `https://mcp.iqa.org/mcp` —
   stateless, rate-limited, no session, no keys stored; landing page:
   <https://mcp.iqa.org/>). The tools are stateless, so hosting adds
-  no custody.
+  no custody. Calling `verify_envelope` on a hosted endpoint transmits
+  `organ_key` to that host; pass production keys only to hosts you control.
 - **Underlying schemes**: `rttp` and `iqa-org` 1.4.0 (PyPI / npm / crates.io —
   three registries, six byte-verified artifacts, byte-exact vectors, offline self-test;
   source at [`URI/V1.4.0`](https://github.com/Aicent-Stack/iqa-org/tree/main/URI/V1.4.0),
@@ -191,6 +201,8 @@ Everything this tool wraps is public and checkable — no asking us:
 
 ## Status update — revision -02 (2026-11-01)
 
+Historical note: superseded by the -04 and 1.0.4 alignment sections below.
+
 The specification reference above is now:
 
 > **`draft-li-rttp-iqa-addressing` — revision -02** (40 pp.,
@@ -199,18 +211,19 @@ The specification reference above is now:
 
 Three -02 sections map directly onto these tools:
 
-* **§6 — the trust lease.** `verify_envelope` performs its lease check
-  against the verifier's own clock; deployments use 120 seconds,
-  configurable. An expired lease is a REJECT result — fail-closed, in
-  line with the section's normative rule that an expired answer MUST be
-  refused.
-* **§8 — the closed refusal vocabulary with grant references.**
-  REJECT results are asked to surface the reason as one of the five
-  closed-set values (`evidence_binding_mismatch`, `evidence_expired`,
-  `authority_not_determined`, `authority_revoked`,
-  `operation_not_permitted`) plus a grant reference, so that agents
-  across different MCP clients see the same refusal words for the same
-  failure.
+* **§6 — the trust lease.** `verify_envelope` checks the AE-128 frame's
+  embedded `lease_expiry` against the receiver's clock (or caller-supplied
+  `now`); an expired lease is a REJECT result — fail-closed, in line with
+  the section's normative rule that an expired answer MUST be refused.
+  The 120-second value appears both as the current deployment lease window
+  noted in -04 §6.1 (configurable) and as the `iqa.attest` JSON replay skew
+  window; this MCP server hard-codes no window and reads the frame's
+  embedded `lease_expiry` (see 1.0.4 release alignment below).
+* **§8 — the closed refusal vocabulary.** These tools fail closed with
+  a rejection reason on malformed or unverifiable frames; the five-value
+  closed refusal vocabulary, its priority order and grant references of
+  §8.1/§8.2 are defined at the consumer/checker layer and are not emitted
+  by these four primitives.
 * The attestation envelope these tools parse and verify is specified as
   a normative wire format in **§7** of the I-D; `parse_envelope` and
   `verify_envelope` implement exactly that layout (fixed offsets, HMAC
@@ -221,11 +234,13 @@ changes; this is a specification-pointer update only.
 
 ## Status update — revision -03 (2026-11-21)
 
+Historical note: superseded by the -04 and 1.0.4 alignment sections below.
+
 The specification reference above is now:
 
 > **`draft-li-rttp-iqa-addressing` — revision -03** (44 pp.,
 > 2026-11-21), Independent Submission, in review:
-> https://datatracker.ietf.org/doc/draft-li-rttp-iqa-addressing//
+> https://datatracker.ietf.org/doc/draft-li-rttp-iqa-addressing/
 
 Revision -03 preserves the section numbering of -02, so the three
 mappings above (§6 lease, §7 wire formats, §8 refusal vocabulary) carry
@@ -240,7 +255,7 @@ The specification reference above is now:
 
 > **`draft-li-rttp-iqa-addressing` — revision -04** (54 pp.,
 > 2026-12-20), Independent Submission, in review:
-> https://datatracker.ietf.org/doc/draft-li-rttp-iqa-addressing/
+> https://datatracker.ietf.org/doc/html/draft-li-rttp-iqa-addressing-04
 > TXT sha256 `c2df169d67bf7a0688c5fbd1a2fac852511639f33d2e52b3863536792d678992`.
 
 Revision -04 preserves the section numbering of -02/-03, so the three
@@ -250,17 +265,39 @@ and its priority order are unchanged. -04 adds sec. 6.5 sealed records,
 sec. 8.2.1/8.2.2 scoped seal keys and Organ Authorization credentials,
 and sec. 11.3 a requested refusal-reason registry. No tool input or
 output changes. Revision -03 (44 pp., 2026-11-21) remains a submitted
-historical snapshot.
+historical snapshot. For the current -04 contract, including the
+lease/evidence axis split and the exact scope of failure reporting, see
+1.0.4 release alignment below.
 
 ## 1.4.0 release alignment (2026-12-28)
 
 The underlying `rttp` and `iqa-org` reference lines are published at 1.4.0 across
 PyPI, npm and crates.io (six byte-verified artifacts), aligned with draft-04 with
 no wire or vector byte change; the `iqa-mcp` tools, their inputs, outputs and
-seven-step self-test are unchanged, and this package remains at 1.0.3.
+seven-step self-test are unchanged, and `iqa-mcp` advances to 1.0.4 with its dependency floor raised to `iqa-org>=1.4.0`.
 See [iqa.org/downloads/#packages](https://iqa.org/downloads/#packages) for the
 signed bytes and [`URI/V1.4.0`](https://github.com/Aicent-Stack/iqa-org/tree/main/URI/V1.4.0)
 for the archived source tree.
+
+## 1.0.4 release alignment (2026-12-29)
+
+`iqa-mcp` 1.0.4 aligns the package metadata and stated baseline with
+`draft-li-rttp-iqa-addressing-04` and `iqa-org` / `rttp` 1.4.0:
+`pyproject.toml` requires `iqa-org>=1.4.0`, and the server docstring and
+description name the 1.4.0 reference implementation. The four tools, their
+inputs and outputs, AE128-VECTOR-1 and the seven-step self-test are unchanged.
+
+The verification contract separates integrity from time: `verify_envelope` with
+`check_lease=True` checks the AE-128 frame's embedded `lease_expiry` at an
+inclusive boundary (PASS at `L`, REJECT at `L+1`), declared here as the
+deployment convention required by draft-04 §6.1; `now` may be supplied by
+the caller for offline replay, and `check_lease=False` is archival integrity
+mode under §6.5. That frame lease is distinct from the 120-second
+JSON attestation replay window (`check_freshness`) on the `iqa.attest` surface
+and from consumer-layer `verdict.lease_until` values; see the field-level
+[receipt-interchange v0.2 cross-check](https://github.com/Aicent-Stack/interchange/blob/main/receipt-interchange/mapping-v0.2.md).
+Verification establishes integrity under the supplied `organ_key` only; a
+trusted binding between that key and an operator is outside the signature.
 
 ## License
 
